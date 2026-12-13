@@ -4,7 +4,7 @@
   "license": "CC-BY-4.0",
   "homepage": "https://github.com/saturdayxiii/numpad-keyboard",
   "url": "https://github.com/saturdayxiii/numpad-keyboard/archive/refs/tags/v2.zip",
-  "hash": "b5dd3d709d516de660057f2f25125d766a99ffa3",
+  "hash": "18a44f4d43c7611b48aaa514075daf394bc2a62e0e081dbf8081d5b90cb62d77",
   "extract_dir": "numpad-keyboard-2",
   "bin": "numpad-keypad.ahk"
 }
