@@ -1,116 +1,286 @@
-#SuspendExempt
-NumpadSub & BackSpace::
-{
-Suspend
-ToolTip "Keypad toggled."
-SetTimer () => ToolTip(), -4000
-}
-NumpadSub & Numpad0::Escape
-NumpadSub & Numpad1::!
-NumpadSub & Numpad4::PrintScreen
-NumpadSub & Numpad7::&
+#Requires AutoHotkey v2.0
 
-; NumpadSub & Numpad2::
-NumpadSub & Numpad5::-
-; NumpadSub & Numpad8::
-NumpadSub & NumpadDiv::Alt
+; ============================================================
+; NUMPAD KEYBOARD
+;
+; Physical layout:
+;
+;   0 | 1 | 4 | 7 | NumLock
+;  00 | 2 | 5 | 8 | /
+;   . | 3 | 6 | 9 | *
+; Enter (wide)   | + | - | Backspace
+;
+; Resting fingers:
+;   . | 2 | 5 | 8 | Backspace
+;
+; NumpadSub (-) is the permanent modifier.
+; Suspend/resume: hold NumpadSub + Backspace.
+;
+; 00 repeats the 0 mapping; 0 = L on the main layer.
+; ============================================================
 
-NumpadSub & NumpadDot::Volume_Down
-NumpadSub & Numpad3::Volume_Up
-; NumpadSub & Numpad6::
-; NumpadSub & Numpad9::
-; NumpadSub & NumpadMult::
 
-NumpadSub & NumpadEnter::LWin
-NumpadSub & NumpadAdd::_
-#SuspendExempt False
-
-;primaries, numlock on
+; ============================================================
+; NUMLOCK ON — LETTERS
+; ============================================================
 
 Numpad0::l
-Numpad1::g
-Numpad4::n
-Numpad7::f
-;NumLock::
+Numpad1::u
+Numpad4::i
+Numpad7::g
 
-;Numpad00
-;reserved for if I ever figure this out.
-;numpad00 end
+Numpad2::t
+Numpad5::a
+Numpad8::o
 
-Numpad2::i
-Numpad5::d
-Numpad8::s
-NumpadDiv::e ; can't NumLock
+NumpadDot::e
+Numpad3::d
+Numpad6::h
+Numpad9::f
 
-NumpadDot::o
-Numpad3::h
-Numpad6::w
-Numpad9::y
-NumpadMult::a ; can't NumLock
 
-NumpadEnter::r ; can't NumLock
-NumpadAdd::t ; can't NumLock
-;NumpadSub::Mod ; can't NumLock
-BackSpace::Space ; can't NumLock
+; ============================================================
+; NUMLOCK OFF — LETTERS
+; C/V/Z are together; X is adjacent to Z.
+; ============================================================
 
-;secondaries, numlock off
+NumpadIns::p
+NumpadEnd::b
+NumpadLeft::j
+NumpadHome::c
 
-NumpadIns::j
-NumpadEnd::q
-NumpadLeft::m
-NumpadHome::k
+NumpadDown::w
+NumpadClear::m
+NumpadUp::v
 
-;Numpad00-can't use
-NumpadDown::p
-NumpadClear::b
-NumpadUp::u
-;numpaddiv-in use
+NumpadDel::q
+NumpadPgdn::k
+NumpadRight::x
+NumpadPgup::z
 
-NumpadDel::z
-NumpadPgdn::x
-NumpadRight::c
-NumpadPgup::v
-;numpadmult in  use
 
-; mod primaries
+; ============================================================
+; LAYER-INDEPENDENT LETTERS
+; These are the bridge letters.
+; ============================================================
+
+NumpadDiv::n
+NumpadMult::s
+NumpadEnter::y
+NumpadAdd::r
+
+; ============================================================
+; SPECIAL
+; ============================================================
+
+; Modifier layer
+NumpadSub & NumpadDiv::Tab
+NumpadSub & NumpadMult::Backspace
+NumpadSub & NumpadEnter::Ctrl
+NumpadSub & NumpadAdd::Shift
+
 
 NumpadSub & Numpad0::CapsLock
+NumpadSub & NumpadIns::Alt
+Backspace::Space
+
+; ============================================================
+; SUB LAYER — SYMBOLS
+; ============================================================
+
 NumpadSub & Numpad1::@
 NumpadSub & Numpad4::#
 NumpadSub & Numpad7::^
-;NumLock::
 
 NumpadSub & Numpad2::[
 NumpadSub & Numpad5::'
 NumpadSub & Numpad8::]
-NumpadSub & NumpadDiv::Tab ;can't NumLock
 
 NumpadSub & NumpadDot::,
 NumpadSub & Numpad3::(
 NumpadSub & Numpad6:::
 NumpadSub & Numpad9::)
-NumpadSub & NumpadMult::BackSpace ; can't NumLock
 
-NumpadSub & NumpadEnter::Ctrl ; can't NumLock
-NumpadSub & NumpadAdd::Shift ; can't NumLock
-;NumpadSub::Mod ; can't NumLock
-;BackSpace::Space ; in use
-
-; mod secondaries
-
-NumpadSub & NumpadIns::%
 NumpadSub & NumpadEnd::=
 NumpadSub & NumpadLeft::\
 NumpadSub & NumpadHome::$
 
-;Numpad00-can't use
 NumpadSub & NumpadDown::`{
-NumpadSub & NumpadClear::" ; "
+NumpadSub & NumpadClear::"
 NumpadSub & NumpadUp::}
-;numpaddiv-in use
-
 NumpadSub & NumpadDel::?
+
 NumpadSub & NumpadPgdn::<
-NumpadSub & NumpadRight::;
+NumpadSub & NumpadRight::`;
 NumpadSub & NumpadPgup::>
-;numpadmult in  use
+
+
+; ============================================================
+; SUSPEND
+; ============================================================
+
+#SuspendExempt
+
+NumpadSub::
+{
+    if A_IsSuspended
+        Send "{NumpadSub}"
+}
+
+#SuspendExempt False
+
+#SuspendExempt
+
+NumpadSub & BackSpace::
+{
+    global layoutGui, layoutVisible, lastSubState
+
+    layoutGui.Hide()
+    layoutVisible := false
+    lastSubState := false
+
+    Suspend
+
+    ; Read NumLock's current Windows toggle state
+    numLockState := GetKeyState("NumLock")
+
+    layoutState := A_IsSuspended ? "OFF" : "ON"
+
+    ToolTipGui := Gui("+AlwaysOnTop -Caption +ToolWindow")
+    ToolTipGui.BackColor := numLockState ? "245A35" : "7A2929"
+    ToolTipGui.SetFont("s10 cFFFFFF", "Segoe UI")
+    ToolTipGui.AddText(, "Layout: " layoutState "`nNumLock: " (numLockState ? "ON" : "OFF"))
+    ToolTipGui.Show("NoActivate")
+    SetTimer(() => ToolTipGui.Destroy(), -2000)
+}
+
+#SuspendExempt False
+
+
+; ============================================================
+; REFERENCE GUI
+; ============================================================
+
+global layoutGui := Gui(
+    "+AlwaysOnTop -MinimizeBox -MaximizeBox -Caption +ToolWindow +E0x20",
+    "Numpad Keyboard Reference"
+)
+
+WinSetTransparent(175, layoutGui)
+
+layoutGui.BackColor := "FFFFFF"
+layoutGui.SetFont("s15 c000000", "Segoe UI")
+
+
+; ------------------------------------------------------------
+; TITLE
+; ------------------------------------------------------------
+
+layoutGui.AddText(
+    "xm ym w600 h30 Center",
+    "NUMPAD KEYBOARD REFERENCE"
+)
+
+
+; ============================================================
+; NUMLOCK ON
+; ============================================================
+
+layoutGui.AddGroupBox(
+    "xm y+10 w360 h330",
+    "          NUMLOCK ON "
+)
+
+layoutGui.AddText(
+    "xp+15 yp+35",
+    "  L      U       I      G      NL`n"
+    "  LL     T      A      O      N`n"
+    "  E      D      H      F      S`n"
+    "  Y               R   MOD   SPC`n"
+    "`n"
+    "----- MODIFIER LAYER -----`n"
+    "`n"
+    " CAPS   @      #       ^      NL`n"
+    "             [         '       ]      TAB`n"
+    "     ,       (         :       )     BKSP`n"
+    " CTRL       SHIFT    MOD     OFF"
+)
+
+
+; ============================================================
+; NUMLOCK OFF
+; ============================================================
+
+layoutGui.AddGroupBox(
+    "x+20 ym+40 w260 h330",
+    "          NUMLOCK OFF "
+)
+
+layoutGui.AddText(
+    "xp+15 yp+35",
+    "  P      B      J      C      NL`n"
+    "         W     M      V      N`n"
+    "  Q      K      X      Z      S`n"
+    "  Y               R   MOD   SPC`n"
+    "`n"
+    "----- MODIFIER LAYER -----`n"
+    "`n"
+    " ALT    =      \      $       NL`n"
+    "            {      `"       }       TAB`n"
+    "   ?       <      `;       >      BKSP`n"
+    " CTRL       SHIFT    MOD     OFF"
+)
+
+
+; ============================================================
+; GUI STATE
+; ============================================================
+
+global layoutVisible := false
+global lastSubState := false
+
+
+; ============================================================
+; WATCH ONLY THE SUB KEY
+; ============================================================
+
+SetTimer WatchSub, 30
+
+WatchSub()
+{
+    global layoutGui, layoutVisible, lastSubState
+
+    ; Never display the reference when the layout is suspended.
+    if A_IsSuspended
+    {
+        if layoutVisible
+        {
+            layoutGui.Hide()
+            layoutVisible := false
+        }
+
+        lastSubState := false
+        return
+    }
+
+    subState := GetKeyState("NumpadSub", "P")
+
+    if (subState = lastSubState)
+        return
+
+    lastSubState := subState
+
+    if subState
+    {
+        if !layoutVisible
+        {
+            layoutVisible := true
+            layoutGui.Show("NA")
+        }
+    }
+    else if layoutVisible
+    {
+        layoutVisible := false
+        layoutGui.Hide()
+    }
+}
